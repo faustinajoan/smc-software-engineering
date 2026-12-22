@@ -270,6 +270,25 @@ th{font-weight:750}
 @media(max-width:40rem){.jump{width:100%;margin:0 0 .6rem}.jump summary{text-align:center}.modes .jump>div{left:0;right:auto;width:100%}.modes div#menu{justify-content:space-between}.unit{padding:.9rem}.upic{width:3.8rem;height:3.4rem}}
 @media print{.sub{display:none}}
 @media(max-width:40rem){.modes div#menu{column-gap:.6rem}.modes #menu>a{font-size:.94rem;padding:.5rem 0}.jump summary{padding:.25rem .9rem;font-size:.95rem}}
+
+/* phones */
+.cap,.halves,.swipe{display:none}
+@media(max-width:40rem){
+h1,h2,h3,p,li,summary,.tr span{overflow-wrap:anywhere}h1{font-size:2.15rem}h2{font-size:1.5rem}.define{font-size:1.14rem}
+.bar{padding-top:.5rem;padding-bottom:.55rem;gap:.35rem}.brand{width:100%}.tools{width:100%;flex-wrap:nowrap;gap:.45rem}.tools #print{display:none}.tools label{font-size:0;margin-left:auto;min-width:0}.tools label select{font-size:.9rem;max-width:100%}.tools button{padding:.3rem .65rem;min-height:2.6rem}
+.artw{overflow:visible;margin:1.1rem -1.1rem 0}.artw .art{width:100%;margin:0;border-radius:0}.cap{display:block;margin:.55rem 1.1rem 0;font-size:.95rem;line-height:1.45;color:var(--soft)}
+.artw .halves+.art,.artw .halves~.cap{display:none}.halves{display:block}.halves .art+.art{margin-top:-1px}
+.ub{flex-wrap:wrap;gap:.3rem}.ub .track{flex:1 1 100%}
+.fig svg{min-width:var(--fit,0)}
+.swipe{display:block;font-size:.85rem;font-weight:700;color:var(--green);margin:.35rem 0 0!important}
+pre,.lines button{font-size:.86rem!important}
+table.stack,.stack tbody,.stack tr,.stack td{display:block;width:100%}.stack thead{position:absolute;left:-999rem}.stack tr{border:1px solid var(--rule);border-radius:9px;overflow:hidden;margin-bottom:.8rem}.stack td{border:0;padding:.45rem .8rem;min-height:2.1rem}.stack td+td{border-top:1px solid var(--rule)}
+.stack td:first-child{background:var(--thbg);color:var(--thfg);font-weight:750}.stack td+td::before{content:attr(data-l);display:block;font-size:.82rem;font-weight:700;color:var(--soft)}
+.note{margin-left:0}.practice,.act,.q,.sim{min-width:0}.end{gap:.6rem}
+}
+:root{--thbg:#d9d9d9;--thfg:#1c1c1c}[data-theme=dark]{--thbg:#4b4f4d;--thfg:#fff}[data-theme=contrast]{--thbg:#ccc;--thfg:#000}
+.halves{background:#c9f5e8}
+@media(max-width:40rem){.stack td[data-n]::before{content:attr(data-n)}.sim label{flex-wrap:wrap;max-width:100%}.sim input,.sim select{max-width:100%}.shop>*{min-width:0}}
 </style>
 </head>
 <body>
@@ -888,7 +907,7 @@ const main=$('#main');
 const mark=t=>{const z=state(t);return !z.s?'':z.full?(z.again?'<span class="done again">Look again</span>':'<span class="done">Completed</span>'):`<span class="done part">${z.s} of ${z.n}</span>`};
 const unitBar=u=>{const ts=TOPICS.filter(t=>t.unit===u),d=ts.filter(t=>state(t).full).length;return `<div class="ub"><div class="track"><i style="width:${d/ts.length*100}%"></i></div><span>${d} of ${ts.length} topics completed</span></div>`};
 function home(){
- main.innerHTML=`<div class="row"><div class="lesson read"><h1>Software Engineering</h1><p class="define">Learn each concept in the main column. See it at work in the side notes.</p><div class="artw">${ART.home}</div>
+ main.innerHTML=`<div class="row"><div class="lesson read"><h1>Software Engineering</h1><p class="define">Learn each concept in the main column. See it at work in the side notes.</p><div class="artw" data-home>${ART.home}</div>
  <div class="units">${[1,2,3,4,5].map(u=>{const ts=inUnit(u),pic=`<svg class="upic" viewBox="0 0 90 80" aria-hidden="true">${u===2?g(45,50,.9,O_.plate):u===1?g(45,60,.68,O_.bus):g(45,70,.68,O_[UPIC[u]])}</svg>`;
   if(!ts.length)return `<div class="unit soon">${pic}<div><h2>Unit ${u}</h2><p>${UN[u]}</p><p class="cs">Coming soon</p></div></div>`;
   const nx=ts.find(t=>!state(t).full),any=ts.some(t=>state(t).s);
@@ -922,11 +941,20 @@ document.addEventListener('keydown',e=>{const j=$('.jump');if(e.key==='Escape'&&
 /* every page has its own address, so the browser Back button works */
 const play=()=>$$('.artw .art').forEach(v=>{v.classList.remove('play');void v.getBoundingClientRect();v.classList.add('play')});
 main.addEventListener('click',e=>{if(e.target.closest('.artw'))play()});
+/* phones: wide tables become cards, diagrams fit the screen, and anything still wider gets a hint */
+function fit(){$$('.swipe',main).forEach(e=>e.remove());if(!matchMedia('(max-width:40rem)').matches)return;
+ $$('.fig svg',main).forEach(s=>s.style.setProperty('--fit',s.viewBox.baseVal.width*.6+'px'));
+ $$('.fig,.tw,pre,.lines',main).forEach(e=>{if(e.scrollWidth>e.clientWidth+4)e.insertAdjacentHTML('afterend','<p class="swipe" aria-hidden="true">Swipe sideways to see the rest</p>')})}
+function phone(){$$('.tw table',main).forEach(t=>{const h=$$('thead th',t).map(x=>x.textContent);if(h.length<3||t.closest('.sim'))return;t.classList.add('stack');$$('tbody tr',t).forEach(r=>$$('td',r).forEach((c,i)=>{c.dataset.l=h[i];if(!i&&h[0]==='#')c.dataset.n='Step '}))});
+ $$('.artw>.art',main).forEach(a=>{a.insertAdjacentHTML('afterend',`<p class="cap" aria-hidden="true">${a.getAttribute('aria-label')}</p>`);if(a.parentNode.dataset.home!==undefined){const s=a.outerHTML;a.insertAdjacentHTML('beforebegin','<div class="halves">'+s.replace('0 0 760 230','0 0 380 230')+s.replace('0 0 760 230','372 0 380 230')+'</div>')}});
+ fit()}
+let fitT;addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(fit,150)});if(document.fonts)document.fonts.ready.then(()=>fit());
 let first=true;
 function route(){stopReading();const h=location.hash.slice(1)||'home',t=TOPICS.find(t=>t.id===h);
  const m=h.match(/^(unit|revise)([1-5])$/),u=m&&READY.includes(+m[2])?+m[2]:t?t.unit:0;
  if(t)topic(t);else if(u)m[1]==='unit'?unitPage(u):revise(u);else home();
  menu(u,t);
+ phone();
  play();document.title=(t?t.title:u?`Unit ${u}${m[1]==='revise'?' revision':''}`:'Home')+' | SE44 Software Engineering';
  if(!first){scrollTo(0,0);main.focus({preventScroll:true})}first=false}
 $('.skip').onclick=e=>{e.preventDefault();main.focus()};
